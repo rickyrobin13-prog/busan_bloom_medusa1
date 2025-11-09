@@ -4,9 +4,12 @@ services:
     image: postgres
     volumes:
       - postgres-db:/var/lib/postgresql/data
-    env_file:
-      - ./.env
+    environment:
+      - POSTGRES_DB=medusa
+      - POSTGRES_USER=abhas_13
+      - POSTGRES_PASSWORD=Create@13
     ports:
       - 5432:5432
 volumes:
   postgres-db:
+
