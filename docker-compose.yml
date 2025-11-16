@@ -9,7 +9,50 @@ services:
       - POSTGRES_USER=abhas_13
       - POSTGRES_PASSWORD=Create@13
     ports:
-      - 5432:5432
+      - "5432:5432"
+
+  backend:
+    build:
+      context: ./busan_bloom_backend_medusa
+      dockerfile: Dockerfile
+    ports:
+      - "9000:9000"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgres://abhas_13:Create@13@db:5432/medusa
+      - NODE_ENV=development
+      - JWT_SECRET=supersecret
+      - COOKIE_SECRET=supersecret
+
+  storefront:
+    build:
+      context: ./busan_bloom_storefront_medusa
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    depends_on:
+      - backend
+    environment:
+      - NEXT_PUBLIC_MEDUSA_BACKEND_URL=http://localhost:9000
+      - NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_f7743f423884e6f2214fc3ebd1a42bed912232f405f3912a30066902b7737052
+
+  admin:
+    build:
+      context: ./busan_bloom_backend_medusa
+      dockerfile: Dockerfile
+    ports:
+      - "7001:7001"
+    depends_on:
+      - backend
+    environment:
+      - NODE_ENV=development
+      - MEDUSA_ADMIN_BACKEND_URL=http://localhost:9000
+    command: >
+      bash -c "
+        medusa user -e admin@medusa-test.com -p supersecret &&
+        medusa-admin
+      "
+
 volumes:
   postgres-db:
-
